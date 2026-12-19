@@ -30,7 +30,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: app
-        run: flutter pub get --no-dev
+        run: flutter pub get
 
       - name: Build iOS
         working-directory: app

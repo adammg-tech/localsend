@@ -15,8 +15,8 @@ jobs:
       - name: Read Flutter version
         id: flutter-version
         run: |
-          VERSION=$(grep '^flutter:' .fvmrc | sed 's/flutter:[[:space:]]*//;s/["'\'']//g')
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            VERSION=$(jq -r '.flutter' .fvmrc)
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Install Flutter
         uses: subosito/flutter-action@v2

@@ -15,13 +15,15 @@ jobs:
       - name: Read Flutter version
         id: flutter-version
         run: |
-          echo "version=$(cat .fvmrc | tr -d ' "')" >> "$GITHUB_OUTPUT"
+          VERSION=$(grep '^flutter:' .fvmrc | sed 's/flutter:[[:space:]]*//;s/["'\'']//g')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ steps.flutter-version.outputs.version }}
           channel: stable
+          cache: true
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
@@ -38,10 +40,17 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R app/build/ios/iphoneos/Runner.app Payload/
-          zip -r LocalSend-unsigned.ipa Payload
+          /usr/bin/zip -r LocalSend-unsigned.ipa Payload
+
+      - name: Verify IPA
+        run: |
+          test -f LocalSend-unsigned.ipa
+          unzip -l LocalSend-unsigned.ipa | head -30
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: LocalSend-iOS-IPA
           path: LocalSend-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
